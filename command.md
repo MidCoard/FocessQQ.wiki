@@ -6,15 +6,25 @@
 
 ## 简单使用
 
+### 初始化
+
 你可以通过两种方式来加载指令，一种是通过`CommandType`注解，一种是通过`Command#registerCommand(Plugin,Command)`。但无论哪一种方式，你都需要让你的指令类继承`Command`，并且实现`Command#init()`和`Command#usage(CommandSender,IOHandler)`方法。
 
-```java
-import com.focess.api.annotation.CommandType;
-import com.focess.api.command.Command;
-import com.focess.api.command.CommandSender;
-import com.focess.api.util.IOHandler;
+注意，你继承的Command类的全名是`top.focess.qq.api.command.Command`，而不是`top.focess.command.Command`。
+后者是FocessCommand类库的具体实现，是本框架依赖的，你应该不需要知道它的存在。
 
-@CommandType(plugin = TestPlugin.class, name = "test", aliases = {"test1", "test2"})
+```java
+package top.focess.qq.plugin.example.command;
+
+import com.google.common.collect.Lists;
+import org.jetbrains.annotations.NotNull;
+import top.focess.qq.api.command.Command;
+import top.focess.qq.api.command.CommandSender;
+import top.focess.qq.api.command.CommandType;
+
+import java.util.List;
+
+@CommandType(name = "test", aliases = {"test1", "test2"})
 public class TestCommand extends Command {
 
     @Override
@@ -23,37 +33,41 @@ public class TestCommand extends Command {
     }
 
     @Override
-    public void usage(CommandSender sender, IOHandler ioHandler) {
-
+    public @NotNull List<String> usage(CommandSender sender) {
+        return Lists.newArrayList("test");
     }
 }
 ```
 
 ```java
-import com.focess.api.LazyPlugin;
-import com.focess.api.annotation.PluginType;
-import com.focess.api.command.Command;
-import com.focess.api.command.CommandSender;
-import com.focess.api.util.IOHandler;
+package top.focess.qq.plugin.example;
 
-@PluginType(name = "TestPlugin" , author = "MidCoard", version = "1.0.0")
-public class TestPlugin extends LazyPlugin {
+import com.google.common.collect.Lists;
+import org.jetbrains.annotations.NotNull;
+import top.focess.qq.api.command.Command;
+import top.focess.qq.api.command.CommandSender;
+import top.focess.qq.api.plugin.Plugin;
+import top.focess.qq.api.plugin.PluginType;
+
+@PluginType
+public class TestPlugin extends Plugin {
 
     @Override
     public void enable() {
-        Command.register(this,new TestCommand());
+        System.out.println("Hello, this is TestPlugin");
+        this.registerCommand(new TestCommand());
     }
 
     @Override
     public void disable() {
+        System.out.println("Goodbye");
     }
-
 }
 
 public class TestCommand extends Command {
 
     public TestCommand() {
-        super("test","test1","test2");
+        super("test", "test1", "test2");
     }
 
     @Override
@@ -62,12 +76,20 @@ public class TestCommand extends Command {
     }
 
     @Override
-    public void usage(CommandSender sender, IOHandler ioHandler) {
-
+    public @NotNull List<String> usage(CommandSender sender) {
+        return Lists.newArrayList("test");
     }
 }
-
 ```
 
-`Command#init()`方法会在初始化的时候调用，用于初始化指令。`Command#usage(CommandSender,IOHandler)`会在指令得不到正确的解析时调用，用于提示执行者如何使用该指令。
+但我们并不建议第二种实现，当你指定CommandType时，该指令会在插件被加载时自动注册，无需手动进行。
+
+`Command#init()`方法会在初始化的时候调用，用于初始化指令。`Command#usage(CommandSender)`会在指令得不到正确的解析时调用，用于提示执行者如何使用该指令。
+
+### 实现指令
+
+```java
+
+
+```
 
