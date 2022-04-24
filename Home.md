@@ -10,9 +10,9 @@
 
 本框架模块由以下几部分组成：
 
-- [插件](plugin.md)
-- [机器人管理](bot.md)
-- [指令](command.md)
-- [事件](event.md)
-- [网络 TCP/UDP](net.md)
-- [工具](util.md)
+- [插件](plugin)
+- [机器人管理](bot)
+- [指令](command)
+- [事件](event)
+- [网络 TCP/UDP](net)
+- [工具](util)
