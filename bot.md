@@ -18,23 +18,23 @@ import com.focess.api.exceptions.BotLoginException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
-@PluginType(name = "TestPlugin" , author = "MidCoard", version = "1.0.0")
+@PluginType(name = "TestPlugin", author = "MidCoard", version = "1.0.0")
 public class TestPlugin extends LazyPlugin {
 
     @Override
     public void enable() {
         try {
-            Main.getBotManager().loginDirectly(1234567L,"1234567");
+            Main.getBotManager().loginDirectly(1234567L, "1234567");
         } catch (BotLoginException e) {
             // todo 
         }
-        Future<Bot> bot = Main.getBotManager().login(1234567L,"1234567");
+        Future<Bot> bot = Main.getBotManager().login(1234567L, "1234567");
         try {
             Bot b = bot.get();
         } catch (InterruptedException e) {
             e.printStackTrace();
         } catch (ExecutionException e) {
-            if (e.getCause() instanceof BotLoginException) {
+            if (e.getCause() != null) {
                 // todo
             }
         }
