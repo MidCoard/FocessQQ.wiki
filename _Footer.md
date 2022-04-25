@@ -1,0 +1,1 @@
+### 如果你有任何建议和问题，都可以向我们提出[ISSUE](https://github.com/MidCoard/FocessQQ/issues/new/choose)。
