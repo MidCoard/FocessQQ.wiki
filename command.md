@@ -166,6 +166,294 @@ public class TestCommand extends Command {
 
 ### 内置指令
 
+#### 控制台级别指令
+
+#### Load
+
+`LoadCommand`用于通过控制台加载插件，使用方式为`load <file>`，其中，`<file>`代表插件所在的相对路径或者绝对路径。
+
+#### Unload
+
+`UnloadCommand`用于通过控制台卸载插件，使用方式为`unload <plugin>`，其中，`<plugin>`代表插件的名字。
+
+#### Reload
+
+`ReloadCommand`用于通过控制台重载插件，使用方式为`reload <plugin>`，其中，`<plugin>`代表插件的名字。
+
+#### Stop
+
+`StopCommand`用于通过控制台停止框架，使用方式为`stop`。
+
+#### Pause
+
+`PauseCommand`用于通过控制台暂停框架，使用方式为`pause`，再次调用会取消暂停状态。（通常用于Debug）
+
+#### Debug
+
+`DebugCommand`用于将`DEBUG`等级的日志输出到控制台中，使用方式为`debug`，再次调用会取消输出`DEBUG`等级的日志到控制台中。（通常用于Debug）
+
+#### Bot
+
+`BotCommand`用于输出和管理机器人相关信息。
+
+- `bot list`，该指令会输出所有机器人ID。
+- `bot login <bot-id> <password>`，其中，`<bot-id>`代表机器人的ID，`<password>`代表机器人的密码，该指令会重新通过ID和密码创建一个机器人。
+- `bot login <bot-id>`，其中，`<bot-id>`代表机器人的ID，该指令会尝试登陆已经存在于框架中的机器人。
+- `bot logout <bot-id>`，其中，`<bot-id>`代表机器人的ID，该指令会尝试登出已经存在于框架中的机器人。
+- `bot relogin <bot-id>`，其中，`<bot-id>`代表机器人的ID，该指令会尝试重新登陆已经存在于框架中的机器人。
+- `bot remove <bot-id>`，其中，`<bot-id>`代表机器人的ID，该指令会移除已经存在于框架中的机器人。
+
+#### 管理者及控制台级别指令
+
+#### Plugin
+
+`PluginCommand`用于输出插件相关信息，使用方式为`plugin list`，该指令会输出所有插件名字。
+
+#### Command
+
+`CommandCommand`用于输出和管理指令相关信息。
+
+- `command list`，该指令会输出所有指令名字。
+- `command unload <command>`，其中，`<command>`代表指令的名字，该指令会卸载指令。
+
+#### Test
+
+`TestCommand`用于内部测试，一般请不要使用。
+
+#### Friend
+
+`FriendCommand`用于输出`Friend`相关信息。
+
+- `friend list <bot-id>`，其中，`<bot-id>`代表机器人的ID，该指令会输出已经存在于框架中的机器人的所有`Friend`ID。
+- `friend send <bot-id> <friend-id>`，其中，`<bot-id>`代表机器人的ID，`<friend-id>`代表想要对话的`Friend`ID，该指令会获取一条信息并发送给想要对话的`Friend`。
 
 
+#### Group
 
+`GroupCommand`用于输出`Group`相关信息。
+
+- `group list <bot-id>`，其中，`<bot-id>`代表机器人的ID，该指令会输出已经存在于框架中的机器人的所有`Group`ID。
+- `group send <bot-id> <group-id>`，其中，`<bot-id>`代表机器人的ID，`<group-id>`代表想要对话的`Group`ID，该指令会获取一条信息并发送给想要对话的`Group`。
+
+
+#### 任意级别指令
+
+#### Exec
+
+`ExecCommand`用于执行指令，使用方式为`exec <command>`，其中，`<command>`代表要执行的指令。（其等价于执行者执行`<command>`）
+
+
+### 手动调用
+
+我们可以通过`CommandLine#exec(CommandSender,String,IOHandler)`来手动调用指令。
+
+如果我们拿到了`Command`实例，我们还可以通过`Command#execute(CommandSender,String[],IOHandler)`来手动调用指令。
+
+### 特殊参数
+
+`SpecialArgumentComplexHandler`代表一个特殊参数，它会在指令执行前进行解析。
+
+`SpecialArgumentHandler`是它的简化版本，它简化了提供的无用参数。
+
+下面是一个已经存在于本框架的例子。
+
+```java
+package top.focess.qq.core.commands.special;
+
+import org.checkerframework.checker.nullness.qual.NonNull;
+import top.focess.qq.api.command.Command;
+import top.focess.qq.api.command.CommandSender;
+import top.focess.qq.api.command.SpecialArgumentHandler;
+
+public class RandomDoubleArgumentHandler implements SpecialArgumentHandler {
+
+    @Override
+    public @NonNull String handle(final CommandSender sender, final Command command, final String[] args, final int i) {
+        return String.valueOf(Math.random());
+    }
+}
+```
+
+```java
+
+package top.focess.qq.plugin.example;
+
+import com.google.common.collect.Lists;
+import org.jetbrains.annotations.NotNull;
+import top.focess.qq.api.command.Command;
+import top.focess.qq.api.command.CommandSender;
+import top.focess.qq.api.command.SpecialArgumentType;
+import top.focess.qq.api.plugin.Plugin;
+import top.focess.qq.api.plugin.PluginType;
+import top.focess.qq.core.commands.special.RandomDoubleArgumentHandler;
+
+@PluginType
+public class TestPlugin extends Plugin {
+
+    @SpecialArgumentType(
+            name = "random_double"
+    )
+    private static final RandomDoubleArgumentHandler RANDOM_DOUBLE_ARGUMENT_HANDLER = new RandomDoubleArgumentHandler();
+
+    @Override
+    public void enable() {
+        this.registerSpecialArgumentComplexHandler("random_double", new RandomDoubleArgumentHandler());
+    }
+
+    @Override
+    public void disable() {
+    }
+}
+```
+
+我们可以通过注解对其进行注册，**或者**在`Plugin#enable()`时对其进行注册。
+
+我们假定`Test`是这个插件的名字，`test`是这个插件的一个指令。当我们执行`test @Test:random_double`会触发特殊参数进行替换，按照我们的实现它会被替换为`test 2.093`。
+
+当我们的特殊参数所属插件和指令所属插件为同一个时，我们可以忽略其命名空间，即我们可以执行`test @random_double`达到和上面一样的效果。
+
+### 会话
+
+我们可以通过`CommandSender#getSession()`对象存储本插件命名空间的会话信息，同一个`CommandSender`的`Session`是不会改变。
+
+### 数据转换
+
+在与指令进行交互时，我们可以通过数据转换器将我们的`String`类型的参数直接转换成我们想要的类型。
+
+```java
+package top.focess.qq.plugin.example.command;
+
+import com.google.common.collect.Lists;
+import org.jetbrains.annotations.NotNull;
+import top.focess.command.CommandArgument;
+import top.focess.command.CommandResult;
+import top.focess.qq.api.command.Command;
+import top.focess.qq.api.command.CommandSender;
+import top.focess.qq.api.command.CommandType;
+import static top.focess.command.CommandArgument.*;
+
+import java.util.List;
+
+@CommandType(name = "test")
+public class TestCommand extends Command {
+
+    @Override
+    public void init() {
+        this.addExecutor((sender, dataCollection, ioHandler) -> {
+            if (sender.isConsole()) {
+                ioHandler.output("Hello, you are console.");
+                return CommandResult.ALLOW;
+            }
+            return CommandResult.REFUSE;
+        },ofInt(),ofLong());
+    }
+
+    @Override
+    public @NotNull List<String> usage(CommandSender sender) {
+        return Lists.newArrayList("test");
+    }
+}
+```
+
+例如上面这个例子，我们可以通过`ofInt()`和`ofLong()`来获取`int`和`long`类型的数据。这其中就用到了框架默认提供的数据转换器。
+
+下面这个例子是Demo插件中对于一个枚举的数据转换器。
+
+```java
+package top.focess.qq.plugin.send.command;
+
+import top.focess.command.converter.ExceptionDataConverter;
+import top.focess.qq.api.command.converter.DataConverterType;
+import top.focess.qq.plugin.send.data.MessageTypeBuffer;
+
+import java.util.Locale;
+
+public class MessageTypeDataConverter extends ExceptionDataConverter<SendCommand.MessageType> {
+
+    @DataConverterType(buffer = MessageTypeBuffer.class)
+    public static final MessageTypeDataConverter MESSAGE_TYPE_DATA_CONVERTER = new MessageTypeDataConverter();
+
+    private MessageTypeDataConverter() {}
+
+    @Override
+    public SendCommand.MessageType convert(String arg) {
+        return SendCommand.MessageType.valueOf(arg.toUpperCase(Locale.ROOT));
+    }
+
+    @Override
+    protected Class<SendCommand.MessageType> getTargetClass() {
+        return SendCommand.MessageType.class;
+    }
+}
+
+```
+
+通过这个数据转换器，我们能够简单的通过`dataCollection.get(MessageType.class)`来获取`MessageType`类型的数据。
+
+```java
+package top.focess.qq.plugin.example.command;
+
+import com.google.common.collect.Lists;
+import org.jetbrains.annotations.NotNull;
+import top.focess.command.CommandArgument;
+import top.focess.command.CommandResult;
+import top.focess.qq.api.command.Command;
+import top.focess.qq.api.command.CommandSender;
+import top.focess.qq.api.command.CommandType;
+import static top.focess.command.CommandArgument.*;
+
+import java.util.List;
+
+@CommandType(name = "test")
+public class TestCommand extends Command {
+
+    @Override
+    public void init() {
+        this.addExecutor((commandSender, dataCollection, ioHandler) -> {
+            if (commandSender.isMember()) {
+                Group group = commandSender.getMember().getGroup();
+                if (dataCollection.get(MessageType.class) == MessageType.MIRAI){
+                    ioHandler.outputLang("send-command-input-one-message");
+                    ioHandler.hasInput(true);
+                    try {
+                        group.sendMessage(ioHandler.input());
+                    } catch (InputTimeoutException ignored) {}
+                } else return CommandResult.ARGS;
+                return CommandResult.ALLOW;
+            } else if (commandSender.isFriend()) {
+                Friend friend = commandSender.getFriend();
+                if (dataCollection.get(MessageType.class) == MessageType.MIRAI){
+                    ioHandler.outputLang("send-command-input-one-message");
+                    ioHandler.hasInput(true);
+                    try {
+                        friend.sendMessage(ioHandler.input());
+                    } catch (InputTimeoutException ignored) {}
+                } else return CommandResult.ARGS;
+                return CommandResult.ALLOW;
+            }
+            return CommandResult.REFUSE;
+        },of(MessageTypeDataConverter.MESSAGE_TYPE_DATA_CONVERTER));
+    }
+
+    @Override
+    public @NotNull List<String> usage(CommandSender sender) {
+        return Lists.newArrayList("test");
+    }
+}
+```
+
+## 注意事项
+
+### 调用者
+
+只有`Friend`和`Member`有执行指令的权限。`Stranger`没有执行指令的权限。但是仍然可以让`Stranger`的`CommandSender`执行指令。
+
+### 指令参数
+
+如果想要让参数包含空格，请在参数两边加入引号。
+
+转义字符是支持的。
+
+### 会话
+
+会话的信息会在插件被卸载时移除。
