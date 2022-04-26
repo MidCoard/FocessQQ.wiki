@@ -34,6 +34,40 @@
 
 如果想要和已经存在的`Receiver`进行交互，可以使用`ServerReceiver#register(Plugin,String,Class<T>,PackHandler<T>)`或者`ClientReceiver#register(Plugin,Class<T>,PackHandler<T>)`方法来注册想要监听的包。
 
+```java
+package top.focess.qq.plugin.embedpacket;
+
+
+import top.focess.qq.FocessQQ;
+import top.focess.qq.api.net.ServerReceiver;
+import top.focess.qq.api.net.packet.MessagePacket;
+import top.focess.qq.api.plugin.Plugin;
+import top.focess.qq.api.plugin.PluginType;
+
+@PluginType
+public class EmbedPacketPlugin extends Plugin {
+    @Override
+    public void enable() {
+        if (FocessQQ.getUdpServerMultiReceiver() != null) {
+            ServerReceiver serverReceiver = FocessQQ.getUdpServerMultiReceiver();
+            serverReceiver.register(this,"test", MessagePacket.class, packet -> {
+                if (packet.getMessage().equals("Hello"))
+                    serverReceiver.sendPacket("test",new MessagePacket("Hi"));
+                else if (packet.getMessage().equals("Goodbye"))
+                    serverReceiver.sendPacket("test",new MessagePacket("Bye"));
+                else if (packet.getMessage().equals("query"))
+                    serverReceiver.sendPacket("test",new MessagePacket(FocessQQ.getBot().getId() + ""));
+            });
+        }
+    }
+
+    @Override
+    public void disable() {
+
+    }
+}
+```
+
 ## 其他
 
 ### 通信过程
